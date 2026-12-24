@@ -1,0 +1,8 @@
+/bin/
+*.test
+*.out
+coverage.*
+go.work
+go.work.sum
+.env
+.DS_Store

@@ -1,0 +1,22 @@
+# Optional local checks. Turn them on with: lefthook install
+# Continuous integration runs the same checks.
+
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: "*.go"
+      run: scripts/format-check.sh
+    privacy:
+      run: scripts/privacy-check.sh
+
+commit-msg:
+  commands:
+    privacy:
+      run: scripts/privacy-check.sh --message {1}
+
+pre-push:
+  commands:
+    check:
+      # Git sets these for a hook, and tests that use Git would then write to this repository.
+      run: unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX; task check

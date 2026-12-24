@@ -1,0 +1,28 @@
+name: Bug
+description: slipstock did something wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Replace the names of private kits, folders and packages with invented ones.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you run?
+      description: The commands, and the smallest kit and project that show the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the output and the exit code.
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Version
+      description: The output of `slipstock version` and `git version`, and your operating system.
+    validations:
+      required: true

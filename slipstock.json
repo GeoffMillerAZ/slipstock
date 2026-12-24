@@ -1,0 +1,5 @@
+{
+  "name": "slipstock",
+  "public": ["verify"],
+  "license": "nearest"
+}

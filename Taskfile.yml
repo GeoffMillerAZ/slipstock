@@ -1,0 +1,33 @@
+version: '3'
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  check:
+    desc: Run everything a change must pass before it is merged
+    cmds:
+      - task: format
+      - task: privacy
+      - go mod tidy -diff
+      - go vet ./...
+      - task: test
+
+  test:
+    desc: Run the tests (task test -- -race -run Name)
+    cmds: ['go test {{.CLI_ARGS}} ./...']
+
+  build:
+    desc: Build the command into bin/
+    cmds: [go build -o bin/ ./...]
+
+  format:
+    desc: Fail when a Go file is not formatted
+    cmds: [scripts/format-check.sh]
+
+  privacy:
+    desc: Fail when the repository shows a home folder, an email address or a session link
+    cmds:
+      - scripts/privacy-check-test.sh
+      - scripts/privacy-check.sh

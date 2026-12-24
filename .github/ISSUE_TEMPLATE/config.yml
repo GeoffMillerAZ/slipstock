@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/GeoffMillerAZ/slipstock/discussions
+    about: Ask how to do something, or whether slipstock fits your project.
+  - name: Security problem
+    url: https://github.com/GeoffMillerAZ/slipstock/security/advisories/new
+    about: Report it privately. Do not open an issue.
