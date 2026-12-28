@@ -22,7 +22,14 @@ func TestVerifyKeepsOnlyOfflineStandardLibraryImports(t *testing.T) {
 		"errors": true, "fmt": true, "io": true, "io/fs": true, "os": true,
 		"path": true, "path/filepath": true, "regexp": true, "slices": true, "strings": true,
 	}
-	for _, name := range []string{"verify.go", "lock.go", "reveals.go"} {
+	names, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
 		file, err := parser.ParseFile(token.NewFileSet(), name, nil, parser.ImportsOnly)
 		if err != nil {
 			t.Fatal(err)
