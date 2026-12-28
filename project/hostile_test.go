@@ -54,6 +54,26 @@ func TestUnusualSourceFilesGoThereAndBack(t *testing.T) {
 	}
 }
 
+func TestACopyThatCannotTurnBackIsRefused(t *testing.T) {
+	forward := func(name string) (string, bool) {
+		if name == "example.com/owner/tools/internal/paint" {
+			return "example.com/owner/app/internal/tools/internal/paint", true
+		}
+		return "", false
+	}
+	wrongBack := func(name string) (string, bool) {
+		if name == "example.com/owner/app/internal/tools/internal/paint" {
+			return "example.com/owner/tools/other", true
+		}
+		return "", false
+	}
+	source := []byte("package sample\n\nimport _ \"example.com/owner/tools/internal/paint\"\n")
+	copy, err := render("tools", "sample/sample.go", source, style{header: true, sorted: true}, forward, wrongBack)
+	if err == nil || copy != nil || !strings.Contains(err.Error(), "does not give the kit's file again") {
+		t.Fatalf("copy %q, error %v", copy, err)
+	}
+}
+
 func TestGitAttributesInACopyDoNotHideAnEdit(t *testing.T) {
 	w := newWorld(t, with(map[string]string{"web/w.go": "package web\n\nimport \"embed\"\n\n//go:embed all:static\nvar F embed.FS\n", "web/static/.gitattributes": "* -diff binary eol=crlf\n", "web/static/a.txt": "one\ntwo\n"}), nil)
 	w.get("", "web")
