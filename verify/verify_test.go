@@ -6,12 +6,45 @@ package verify
 import (
 	"encoding/json"
 	"errors"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
+
+func TestVerifyKeepsOnlyOfflineStandardLibraryImports(t *testing.T) {
+	allowed := map[string]bool{
+		"bytes": true, "crypto/sha256": true, "encoding/hex": true, "encoding/json": true,
+		"errors": true, "fmt": true, "io": true, "io/fs": true, "os": true,
+		"path": true, "path/filepath": true, "regexp": true, "slices": true, "strings": true,
+	}
+	names, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(token.NewFileSet(), name, nil, parser.ImportsOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, item := range file.Imports {
+			path, err := strconv.Unquote(item.Path.Value)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !allowed[path] {
+				t.Errorf("%s imports %s; review offline use before adding it", name, path)
+			}
+		}
+	}
+}
 
 func module(t *testing.T, public bool, copies map[string]string) string {
 	t.Helper()
